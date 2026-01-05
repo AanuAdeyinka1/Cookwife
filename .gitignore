@@ -22,3 +22,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/app/Http/Controllers/*
+/app/Models/*
+/app/Modules/*

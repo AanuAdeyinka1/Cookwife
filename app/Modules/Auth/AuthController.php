@@ -4,12 +4,13 @@ namespace App\Modules\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Container\Attributes\Auth;
 use Illuminate\Http\Request;
 use JetBrains\PhpStorm\NoReturn;
 
 class AuthController extends Controller
 {
-    #[NoReturn]
+    // #[NoReturn]
     public function register(Request $request)
     {
         // to register we need your email and password
@@ -31,5 +32,36 @@ class AuthController extends Controller
 
         return response()->json(["success" => true, "message" => "User registered successfully", "data" => $user]);
 
+    }
+
+    public function login(Request $request) {
+        $credential = $request->validate([
+            'email' => ['required|email|unique:users,email'],
+            'password' => ['required|min:8|confirmed']
+        ]);
+
+        if(!Auth::attempt($credential)) {
+            return response()->json([
+                'message' => 'Invalid login details'
+            ], 404);
+        }
+    // if you’re using Sanctum, create a token
+        // $user = Auth::user();
+        // $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'message'=>'login successful',
+            // 'access_token' => $token,
+            // 'token_type' => 'Bearer',
+            'user'=>'$user'
+        ]);
+    }
+
+    public function logout(Request $request) {
+        $request->$user()->delete();
+        
+        return response()->json([
+            'message'=> 'Logged out successfull'
+        ]);
     }
 }
